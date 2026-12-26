@@ -1,0 +1,33 @@
+---
+const icons = {
+	book: [
+		'................', '.......e........', '.eeeeeeeeeeeeee.', 'epyyyyyeebbbbbee',
+		'epwwwwyeewwwwbee', 'epyppyyeebbwbbee', 'epwwwwyeewwwwbee', 'epyppyyeebbwbbee',
+		'epwwwwyeewwwwbee', 'epypyyyeebbwbbee', 'epyyyyyeebbbbbee', 'errrrrreevvvvppe',
+		'.eeeeeeaaeeeeee.', '......eeee......', '................', '................'
+	],
+	ticket: [
+		'................','......eeeeeeeee.','.....evvvvvvvvve','....evlllllllpve',
+		'...evllppleeplve','..evllpppleeplve','.evllppppplllpve','evllppppppppplve',
+		'evlppppppppplve.','evlpppppppplve..','.evlpppppplve...','..evlpppplve....',
+		'...evllplve.....','....evllve......','.....evve.......','......ee........'
+	],
+	star: [
+		'................','.......yy.......','.......yy.......','......ywwy......',
+		'......ywwy......','.....yywwyy.....','...yyywwwwyyy...','.yyywwwwwwwwyyy.',
+		'...yyywwwwyyy...','.....yywwyy.....','......ywwy......','......ywwy......',
+		'.......yy.......','.......yy.......','................','................'
+	],
+};
+const colors = { e:'#28203f',p:'#a284f2', v:'#7053b9', l:'#dfcfff', y:'#ffd278', r:'#d68542', w:'#fff5c2', b:'#ffdf9d', a:'#f69a72' };
+interface Props { name: keyof typeof icons; size?: number }
+const {name, size = 24} = Astro.props;
+const pixels = icons[name];
+const paths = Object.entries(colors).map(([key, fill]) => {
+	const d = pixels.flatMap((row, y) => [...row].map((pixel, x) => pixel === key ? `M${x} ${y}h1v1h-1z` : '')).join('');
+	return { d, fill };
+});
+---
+<svg viewBox="0 0 16 16" width={size} height={size} shape-rendering="crispEdges" aria-hidden="true">
+	{paths.map(({d,fill}) => d && <path d={d} fill={fill} />)}
+</svg>

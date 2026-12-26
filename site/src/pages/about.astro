@@ -1,12 +1,13 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { SITE_TITLE, SITE_DESCRIPTION, AUTHOR_NAME, CONTACT_EMAIL, GITHUB_URL } from '../consts';
 ---
 
 <PageLayout title="关于" description="焦糖布丁的个人博客，记录算法学习、代码和开发心得。">
 	<header class="page-header">
+		<img src="/images/head.jpg" width="110" height="110" alt="" />
 		<p class="eyebrow">ABOUT</p>
-		<h1>你好，我是焦糖布丁。</h1>
+		<h1>你好，我是{AUTHOR_NAME}。</h1>
 		<p>欢迎来到{SITE_TITLE}。这里用来保存代码，整理学习笔记，也记录一些心得体会。</p>
 	</header>
 	<div class="prose">
@@ -23,9 +24,18 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 		<blockquote><p>{SITE_DESCRIPTION}</p></blockquote>
 		<h2>找到我</h2>
 		<ul>
-			<li>GitHub：<a href="https://github.com/Cpudding">Cpudding</a></li>
-			<li>邮箱：<a href="mailto:chino.pudding@gmail.com">chino.pudding@gmail.com</a></li>
+			<li>GitHub：<a href={GITHUB_URL}>Cpudding</a></li>
+			<li>邮箱：<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
 		</ul>
 		<p>从<a href="/archives/">文章归档</a>开始阅读，也可以通过<a href="/tags/">标签</a>寻找感兴趣的主题。</p>
 	</div>
 </PageLayout>
+<style>
+	.page-header { display: flow-root; }
+	img { float: right; margin: 6px 4px 12px 30px; border: 4px solid var(--paper); outline: 2px solid #dbab6b; border-radius: 50%; }
+	@media (max-width: 600px) {
+		img { width: 68px; margin: 6px 3px 16px 18px; }
+		h1 { font-size: clamp(21px, 5.5vw, 27px); }
+		.page-header p:last-child { clear: both; }
+	}
+</style>

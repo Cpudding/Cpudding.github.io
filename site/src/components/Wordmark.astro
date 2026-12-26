@@ -1,0 +1,21 @@
+---
+import { SITE_TITLE } from '../consts';
+---
+<h1>
+	{SITE_TITLE === '布丁小窝' ? (
+		<>
+			<span class="sr-only">{SITE_TITLE}</span>
+			<svg viewBox="0 0 86 19" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+				<path d="M7 0H10V2H9V3H18V6H8V8H7V9H9V7H12V9H18V17H17V18H13V15H15V11H12V19H9V11H7V18H4V12H3V13H1V14H0V10H2V9H3V8H4V6H0V3H6V2H7Z" />
+				<path transform="translate(23)" d="M0 2H18V5H11V17H10V18H9V19H4V16H8V5H0Z" />
+				<path transform="translate(45)" d="M8 0H11V17H10V18H9V19H4V16H8ZM3 5H6V9H5V12H4V14H3V16H0V13H1V11H2V8H3ZM13 5H16V8H17V11H18V13H19V16H16V14H15V12H14V9H13Z" />
+				<path transform="translate(68)" fill-rule="evenodd" d="M7 0H11V1H18V5H15V3H3V5H0V1H7ZM5 4H8V5H7V6H5V7H2V6H3V5H5ZM10 4H13V5H15V6H16V7H13V6H11V5H10ZM3 7H15V11H10V12H17V18H16V19H13V17H14V14H11V15H12V16H13V17H10V16H8V17H5V16H6V15H7V14H4V19H1V12H7V11H3ZM6 8V10H12V8Z" />
+			</svg>
+		</>
+	) : SITE_TITLE}
+</h1>
+<style>
+	h1 { margin: 0; font-size: clamp(34px, 5vw, 62px); color: #fff9e9; line-height: 1.25; filter: drop-shadow(0 5px 0 #372456) drop-shadow(0 2px 7px #1a143955); }
+	svg { display: block; width: 4.55em; }
+	@media (max-width: 360px) { h1 { font-size: 30px; } }
+</style>

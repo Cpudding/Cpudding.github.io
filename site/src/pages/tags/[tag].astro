@@ -1,7 +1,7 @@
 ---
 import PageLayout from '../../layouts/PageLayout.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
-import { getPosts, getTagEntries, postHref, type TagEntry } from '../../lib/posts';
+import PostFeed from '../../components/PostFeed.astro';
+import { getPosts, getTagEntries, type TagEntry } from '../../lib/posts';
 
 export async function getStaticPaths() {
 	return getTagEntries(await getPosts()).map((tag) => ({
@@ -19,13 +19,5 @@ const { tag } = Astro.props;
 		<h1>{tag.name}</h1>
 		<p>这个标签下有 {tag.posts.length} 篇文章，按发布时间排列。</p>
 	</header>
-	<ul class="post-list">
-		{tag.posts.map((post) => (
-			<li>
-				<div class="post-meta"><FormattedDate date={post.data.pubDate} /></div>
-				<h2><a href={postHref(post)}>{post.data.title}</a></h2>
-				<p>{post.data.description}</p>
-			</li>
-		))}
-	</ul>
+	<PostFeed posts={tag.posts} />
 </PageLayout>

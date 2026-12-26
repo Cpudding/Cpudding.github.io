@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import FormattedDate from './FormattedDate.astro';
+import Icon from './Icon.astro';
+import { postHref, tagHref, type BlogPost } from '../lib/posts';
+
+interface Props { posts: BlogPost[]; heading?: 'h2' | 'h3' }
+const { posts, heading: Heading = 'h2' } = Astro.props;
+
+// Key the original illustrations by stable URLs, so edited post titles still work.
+const covers: Record<string, string> = {
+	'/2021/11/11/【算法竞赛-数据结构】线段树/': 'aqueduct',
+	'/2021/11/10/【算法竞赛-数据结构】平衡树/': 'maple',
+	'/2021/11/02/【算法竞赛 - 数学】拉格朗日插值法/': 'observatory',
+	'/2021/11/01/焦糖布丁/': 'pudding',
+};
+---
+<ul class="feed">
+	{posts.map((post, i) => {
+		const { title, description, permalink, pubDate, tags, heroImage } = post.data;
+		const cover = covers[permalink];
+		return (
+			<li>
+				<article>
+					{(heroImage || cover) && <div class="thumbnail">
+						{heroImage
+							? <Image src={heroImage} width={600} alt="" />
+							: <img src={`/images/twilight/${cover}.webp`} width="600" height="398" loading={i < 2 ? 'eager' : 'lazy'} alt="" />}
+					</div>}
+					<div class="summary">
+						<Heading><a href={postHref(post)}>{title}</a></Heading>
+						<p>{description}</p>
+						<div class="post-meta">
+							<span class="date"><Icon name="calendar" size={15} /><FormattedDate date={pubDate} /></span>
+							{tags.map((tag) => <a href={tagHref(tag)}><Icon name="tag" size={15} />{tag}</a>)}
+						</div>
+					</div>
+					<span class="go"><Icon name="right" size={18} /></span>
+				</article>
+			</li>
+		);
+	})}
+</ul>
+<style>
+	.feed { padding: 0; margin: 0; list-style: none; display: grid; gap: 18px; }
+	li { min-width: 0; }
+	article {
+		display: flex; gap: clamp(18px, 2vw, 26px); position: relative; align-items: center;
+		border-radius: var(--radius); padding: 18px; height: 100%; background: var(--surface);
+		border: 1px solid var(--line); transition: border-color .2s, transform .2s;
+	}
+	article:hover { border-color: color-mix(in srgb, var(--accent) 52%, var(--line)); transform: translateY(-2px); }
+	.thumbnail { overflow: hidden; flex: none; width: 27%; border-radius: 9px; aspect-ratio: 1.53; }
+	.thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+	article:hover img { transform: scale(1.045); }
+	.summary { min-width: 0; flex: 1; }
+	article :is(h2, h3) { margin: 0; font-size: clamp(18px, 1.55vw, 21px); line-height: 1.55; }
+	a { text-decoration: none; color: inherit; }
+	article :is(h2, h3) a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+	article :is(h2, h3) a:hover, .post-meta a:hover { color: var(--gold); }
+	p { color: var(--secondary); margin: 8px 0 16px; font-size: 14px; line-height: 1.75; }
+	.go { display: flex; color: var(--muted); transition: transform .2s; }
+	article:hover .go { color: var(--gold); transform: translateX(3px); }
+	.post-meta { column-gap: 18px; line-height: 1.5; }
+	.post-meta a, .date { display: inline-flex; align-items: center; gap: 6px; }
+	.post-meta a { position: relative; color: var(--accent); }
+	.date :global(time) { font-size: 13px; }
+	@media (min-width: 601px) {
+		:global([data-view='grid']) .feed { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		:global([data-view='grid']) article { flex-direction: column; gap: 0; align-items: stretch; padding: 0; overflow: hidden; }
+		:global([data-view='grid']) .go { display: none; }
+		:global([data-view='grid']) .thumbnail { width: 100%; aspect-ratio: 1.96; border-radius: 0; }
+		:global([data-view='grid']) .summary { padding: 20px; display: flex; flex-direction: column; }
+		:global([data-view='grid']) .post-meta { margin-top: auto; }
+		:global([data-view='grid']) article :is(h2,h3) { font-size: 18px; }
+		:global([data-view='grid']) article:focus-within { border-color: var(--gold); }
+	}
+	@media (max-width: 740px) {
+		.go { display: none; }
+		article { padding: 14px; gap: 15px; }
+		.thumbnail { width: 28%; aspect-ratio: 1.22; }
+		article :is(h2,h3) { font-size: 17px; }
+	}
+	@media (max-width: 600px) {
+		.feed { gap: 15px; }
+		article { flex-direction: column; gap: 0; align-items: stretch; padding: 0; overflow: hidden; }
+		article:focus-within { border-color: var(--gold); }
+		.thumbnail { width: 100%; aspect-ratio: 2.14; border-radius: 0; }
+		.summary { padding: 18px; }
+		p { margin: 6px 0 12px; }
+	}
+</style>

@@ -1,13 +1,13 @@
 ---
 import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
+import Icon from './Icon.astro';
 ---
-
 <a class="skip-link" href="#main-content">跳到正文</a>
 <header class="site-header">
-	<div class="header-inner">
+	<div class="header-inner shell">
 		<a class="site-brand" href="/" aria-label={`${SITE_TITLE}首页`}>
-			<span class="brand-mark" aria-hidden="true">布</span>
+			<img src="/images/pudding.svg" width="39" height="36" alt="" />
 			<span>{SITE_TITLE}</span>
 		</a>
 		<nav aria-label="主导航">
@@ -15,28 +15,81 @@ import HeaderLink from './HeaderLink.astro';
 			<HeaderLink href="/archives/">归档</HeaderLink>
 			<HeaderLink href="/tags/">标签</HeaderLink>
 			<HeaderLink href="/about/">关于</HeaderLink>
-			<HeaderLink href="/search/" class="search-link">
-				<svg viewBox="0 0 20 20" fill="none" aria-hidden="true" width="16" height="16">
-					<circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.5" />
-					<path d="m13 13 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-				</svg>
-				搜索
-			</HeaderLink>
 		</nav>
+		<div class="actions">
+			<HeaderLink href="/search/" class="search-link" aria-label="搜索文章" aria-keyshortcuts="/">
+				<Icon name="search" size={19} /><span>搜索</span><kbd>/</kbd>
+			</HeaderLink>
+			<button class="theme-switch" id="theme-switch" type="button" aria-label="切换配色" hidden>
+				<span class="sun"><Icon name="sun" size={22} /></span>
+				<span class="moon"><Icon name="moon" size={21} /></span>
+			</button>
+		</div>
 	</div>
 </header>
-
+<script>
+	const root = document.documentElement;
+	const themeSwitch = document.querySelector<HTMLButtonElement>('#theme-switch')!;
+	const updateLabel = () => {
+		themeSwitch.title = root.dataset.theme === 'light' ? '切换到深色模式' : '切换到浅色模式';
+		themeSwitch.setAttribute('aria-label', themeSwitch.title);
+	};
+	themeSwitch.hidden = false;
+	updateLabel();
+	themeSwitch.addEventListener('click', () => {
+		const mode = root.dataset.theme === 'light' ? 'dark' : 'light';
+		root.dataset.theme = mode;
+		try { localStorage.setItem('blog-theme', mode); } catch {}
+		updateLabel();
+	});
+	document.addEventListener('keydown', (event) => {
+		if (event.key !== '/' || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+		if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input, textarea, select'))) return;
+		event.preventDefault();
+		const search = document.getElementById('search-query');
+		if (search) search.focus();
+		else window.location.assign('/search/#search-query');
+	});
+</script>
 <style>
-	.site-header { border-bottom: 1px solid var(--line); }
-	.header-inner { width: min(1000px, calc(100% - 48px)); min-height: 88px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-	.site-brand { display: inline-flex; gap: 12px; align-items: center; color: var(--ink); text-decoration: none; font-size: 19px; font-weight: 700; white-space: nowrap; }
-	.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 400; border-radius: 4px; }
-	nav { display: flex; align-items: center; gap: 26px; }
-	nav :global(a) { display: inline-flex; align-items: center; gap: 6px; padding-block: 8px; color: var(--muted); font-size: 14px; line-height: 1.5; text-decoration: none; border-bottom: 1px solid transparent; }
-	nav :global(a:hover), nav :global(a.active) { color: var(--ink); border-bottom-color: var(--accent); }
-	@media (max-width: 620px) {
-		.header-inner { width: calc(100% - 36px); padding-block: 20px 12px; min-height: auto; flex-direction: column; align-items: flex-start; gap: 12px; }
-		nav { width: 100%; justify-content: space-between; gap: 12px; }
+	.header-inner { min-height: 80px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; }
+	.site-brand { justify-self: start; display: inline-flex; align-items: center; gap: 11px; color: var(--ink); font-size: 21px; font-weight: 750; letter-spacing: .04em; white-space: nowrap; text-decoration: none; }
+	.site-brand img { image-rendering: pixelated; }
+	.site-brand:hover img { animation: wobble .45s steps(5); }
+	@keyframes wobble { 33% { transform: translateY(-4px) rotate(-10deg); } 67% { transform: rotate(8deg); } }
+	nav, .actions { display: flex; align-items: center; }
+	nav { gap: clamp(24px, 3.25vw, 46px); }
+	nav :global(a), .actions :global(a) { position: relative; text-decoration: none; color: var(--secondary); font-size: 15px; line-height: 1.6; font-weight: 550; white-space: nowrap; }
+	nav :global(a) { padding: 11px 2px; }
+	nav :global(a::after) { content: ''; position: absolute; height: 3px; border-radius: 1px; inset: auto 13% 1px; background: var(--gold); transform: scaleX(0); transition: transform .2s; }
+	nav :global(a.active::after) { transform: scaleX(1); }
+	nav :global(a.active), nav :global(a:hover), .actions :global(a:hover), .actions :global(.active) { color: var(--gold); }
+	.actions { justify-self: end; gap: 18px; }
+	.actions :global(.search-link) { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; }
+	kbd { padding: 1px 6px; font: 12px/16px var(--mono); color: var(--muted); border: 1px solid var(--border); border-radius: 5px; }
+	.theme-switch { padding: 8px 0 8px 18px; position: relative; color: var(--secondary); }
+	.theme-switch::before { content: ''; position: absolute; inset: 27% auto 27% 0; width: 1px; background: var(--border); }
+	.theme-switch:hover { color: var(--gold); }
+	.theme-switch span { display: flex; }
+	.theme-switch .moon, :global([data-theme='light']) .theme-switch .sun { display: none; }
+	:global([data-theme='light']) .theme-switch .moon { display: flex; }
+	@media (max-width: 760px) {
+		.header-inner { min-height: 70px; gap: 16px; }
+		.site-brand { font-size: 18px; gap: 7px; }
+		.site-brand img { width: 33px; }
+		nav { gap: 18px; }
 		nav :global(a) { font-size: 14px; }
+		.actions :global(.search-link) { justify-content: center; min-width: 35px; }
+		.actions span:not(.sun, .moon), kbd, .theme-switch::before { display: none; }
+		.actions { gap: 6px; }
+		.theme-switch { padding: 10px 4px 10px 6px; }
+	}
+	@media (max-width: 560px) {
+		.header-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0; padding-block: 9px 15px; }
+		nav { order: 3; width: 100%; justify-content: space-between; }
+		nav :global(a) { padding: 9px 4px; }
+		.actions { gap: 15px; }
+		.actions span:not(.sun, .moon) { display: inline; }
+		.theme-switch { padding-right: 0; }
 	}
 </style>

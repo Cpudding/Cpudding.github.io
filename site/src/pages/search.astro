@@ -1,5 +1,8 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
+import Icon from '../components/Icon.astro';
+import { getPosts, getTagEntries } from '../lib/posts';
+const topics = getTagEntries(await getPosts());
 ---
 
 <PageLayout title="搜索文章" description="搜索布丁小窝的文章标题、标签、正文和代码。">
@@ -10,14 +13,18 @@ import PageLayout from '../layouts/PageLayout.astro';
 	</header>
 	<section class="search-area" aria-label="全文搜索">
 		<form id="search-form" action="/search/" method="get" role="search">
-			<label for="search-query">关键词</label>
+			<label class="sr-only" for="search-query">关键词</label>
 			<div class="search-controls">
-				<input id="search-query" name="q" type="search" maxlength="200" placeholder="例如：线段树、平衡树 删除、qpow" autocomplete="off" spellcheck="false" aria-describedby="search-help" />
-				<button type="submit">搜索</button>
+				<input id="search-query" name="q" type="search" maxlength="200" placeholder="搜索文章或代码…" autocomplete="off" spellcheck="false" aria-describedby="search-help" />
+				<button type="submit"><Icon name="search" size={19} />搜索</button>
 			</div>
-			<p id="search-help" class="muted">支持中文。多个关键词用空格分隔，结果会同时包含这些关键词。</p>
+			<p id="search-help" class="muted">用空格分隔多个关键词，查找同时包含它们的文章。</p>
 		</form>
-		<p id="search-status" role="status" aria-live="polite" aria-atomic="true">输入关键词开始搜索。</p>
+		{topics.length > 0 && <nav aria-label="推荐关键词">
+			<span>试试这些关键词</span>
+			{topics.map(tag => <a class="tag-link" href={`/search/?q=${encodeURIComponent(tag.name)}`}>{tag.name}</a>)}
+		</nav>}
+		<p id="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
 		<div id="search-error" class="empty-state" role="alert" hidden>
 			<p>暂时无法加载搜索数据，请检查网络后重试。</p>
 			<button id="search-retry" type="button">重新加载</button>
@@ -133,7 +140,7 @@ import PageLayout from '../layouts/PageLayout.astro';
 			error.hidden = true;
 			results.replaceChildren();
 			if (!query) {
-				status.textContent = '输入关键词开始搜索。';
+				status.textContent = '';
 				results.setAttribute('aria-busy', 'false');
 				return;
 			}
@@ -176,6 +183,7 @@ import PageLayout from '../layouts/PageLayout.astro';
 		}, { once: true });
 		const query = new URL(window.location.href).searchParams.get('q') ?? '';
 		if (query) void search(query, false);
+		if (window.location.hash === '#search-query') input.focus({ preventScroll: true });
 	}
 
 	initializeSearch();
@@ -183,18 +191,18 @@ import PageLayout from '../layouts/PageLayout.astro';
 </script>
 
 <style>
-	.search-area { max-width: 760px; }
-	label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
-	.search-controls { display: flex; gap: 0.75rem; }
-	input { flex: 1; min-width: 0; padding: 0.75rem 0.9rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
-	button { padding: 0.75rem 1.2rem; font: inherit; font-weight: 600; cursor: pointer; color: var(--surface); background: var(--accent); border: 1px solid var(--accent); border-radius: 6px; }
-	input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-	#search-help { font-size: 0.9rem; margin-top: 0.65rem; }
-	#search-status { margin: 2rem 0 1.5rem; }
-	#search-error[hidden] { display: none; }
-	#search-results :global(.search-excerpt) { margin-top: 0.7rem; color: var(--ink); overflow-wrap: anywhere; font-size: 0.9rem; }
-	@media (max-width: 420px) {
-		.search-controls { gap: 0.5rem; }
-		button { padding-inline: 0.8rem; }
+	.search-controls { display: flex; gap: 12px; }
+	input { flex: 1; min-width: 0; padding: 12px 16px; }
+	button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; font-weight: 600; color: var(--paper); background: var(--accent); border-radius: 10px; }
+	button:hover { background: var(--gold); }
+	#search-help { font-size: 14px; margin-top: 12px; }
+	nav { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-block: 22px; font-size: 14px; }
+	nav span { color: var(--muted); margin-right: 4px; }
+	#search-status:not(:empty) { margin: 32px 0 24px; padding-top: 26px; border-top: 1px solid var(--line); }
+	#search-results :global(.search-excerpt) { margin-top: 14px; color: var(--secondary); background: var(--surface); border-radius: 8px; padding: 12px 16px; overflow-wrap: anywhere; font-size: 15px; }
+	@media (max-width: 480px) {
+		.search-controls { gap: 8px; }
+		button { padding: 10px 13px; }
+		input { padding-inline: 12px; }
 	}
 </style>

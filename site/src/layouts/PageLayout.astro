@@ -8,9 +8,10 @@ interface Props {
 	title: string;
 	description?: string;
 	noindex?: boolean;
+	home?: boolean;
 }
 
-const { title, description = SITE_DESCRIPTION, noindex = false } = Astro.props;
+const { title, description = SITE_DESCRIPTION, noindex = false, home } = Astro.props;
 ---
 
 <!doctype html>
@@ -20,7 +21,7 @@ const { title, description = SITE_DESCRIPTION, noindex = false } = Astro.props;
 	</head>
 	<body>
 		<Header />
-		<main id="main-content" class="page-main" tabindex="-1">
+		<main id="main-content" class:list={['page-main', { 'home-main': home }]} tabindex="-1">
 			<slot />
 		</main>
 		<Footer />

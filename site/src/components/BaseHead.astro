@@ -28,7 +28,11 @@ const imageURL = new URL(typeof image === 'string' ? image : image.src, Astro.si
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="theme-color" content="#f8f6f1" />
+<script is:inline>
+	try {
+		if (localStorage.getItem('blog-theme') === 'light') document.documentElement.dataset.theme = 'light';
+	} catch {}
+</script>
 <meta name="generator" content={Astro.generator} />
 <meta name="author" content={AUTHOR_NAME} />
 <title>{pageTitle}</title>
@@ -37,6 +41,7 @@ const imageURL = new URL(typeof image === 'string' ? image : image.src, Astro.si
 <link rel="canonical" href={canonicalURL} />
 <link rel="icon" type="image/png" sizes="32x32" href="/images/32x32icon.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/images/16x16icon.png" />
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/pudding.svg" />
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={new URL('/rss.xml', Astro.site)} />

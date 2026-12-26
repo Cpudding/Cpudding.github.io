@@ -46,6 +46,12 @@ tags: ["笔记"]
 
 使用 `$...$` 和 `$$...$$` 写公式。构建时 MathJax 生成 SVG，无需加载外部公式脚本。代码围栏可标记 `cpp` 等语言，Shiki 在构建时高亮。首页、归档、标签、RSS 和搜索索引随内容自动更新。
 
+## 修改首页
+
+站名、首页问候语和作者简介分别读取 `site/src/consts.ts` 里的 `SITE_TITLE`、`SITE_DESCRIPTION` 和 `AUTHOR_BIO`。导航和关于页共用这里的作者信息。首页布局在 `site/src/layouts/BlogIndex.astro`，全站深浅配色在 `site/src/styles/global.css`。
+
+文章封面可选。把图片放在文章 Markdown 文件旁边，在文件顶部的元数据中写入 `heroImage: "./cover.webp"`，文章卡片和正文标题下方就会显示它。新文章省略这个字段会显示文字卡片。四篇旧文的卡片插画在 `site/src/components/PostFeed.astro` 里按原链接匹配。
+
 ## GitHub Pages 发布
 
 源码分支为 `astro-source`，旧站保存在 `hexo-live-before-astro`；`main` 保留迁移前状态。
@@ -76,7 +82,7 @@ tags: ["笔记"]
 - `site/src/pages/`：页面和静态 JSON / RSS 端点
 - `site/src/layouts/`、`site/src/components/`：布局和复用组件
 - `site/src/styles/global.css`：全站样式
-- `site/public/images/`：旧站头像与图标
+- `site/public/images/`：头像、站标和 `twilight/` 中的首页横幅、文章配图
 - `site/scripts/`：迁移回归检查与旧站基准数据
 - `.github/workflows/deploy.yml`：发布与回滚
 

@@ -1,7 +1,7 @@
 ---
 import PageLayout from '../../../layouts/PageLayout.astro';
-import FormattedDate from '../../../components/FormattedDate.astro';
-import { getArchiveGroups, getPosts, postHref, type ArchiveYear } from '../../../lib/posts';
+import PostFeed from '../../../components/PostFeed.astro';
+import { getArchiveGroups, getPosts, type ArchiveYear } from '../../../lib/posts';
 
 export async function getStaticPaths() {
 	const years = getArchiveGroups(await getPosts());
@@ -23,15 +23,7 @@ const { archive } = Astro.props;
 			<a class="tag-link" href={month.href}>{Number(month.month)} 月 · {month.posts.length} 篇</a>
 		))}
 	</nav>
-	<ul class="post-list">
-		{archive.posts.map((post) => (
-			<li>
-				<div class="post-meta"><FormattedDate date={post.data.pubDate} /></div>
-				<h2><a href={postHref(post)}>{post.data.title}</a></h2>
-				<p>{post.data.description}</p>
-			</li>
-		))}
-	</ul>
+	<PostFeed posts={archive.posts} />
 </PageLayout>
 
 <style>

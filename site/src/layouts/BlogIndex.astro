@@ -1,86 +1,146 @@
 ---
-import { getCollection } from 'astro:content';
-import FormattedDate from '../components/FormattedDate.astro';
 import PageLayout from './PageLayout.astro';
-import { AUTHOR_NAME, GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
-
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+import Icon from '../components/Icon.astro';
+import Pixel from '../components/Pixel.astro';
+import PostFeed from '../components/PostFeed.astro';
+import Wordmark from '../components/Wordmark.astro';
+import { AUTHOR_BIO, AUTHOR_NAME, GITHUB_URL, CONTACT_EMAIL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getPosts, getTagEntries } from '../lib/posts';
+const posts = await getPosts();
+const tags = getTagEntries(posts);
 ---
-
-<PageLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
-	<header class="home-intro">
-		<p class="eyebrow">个人博客 · 始于 2021</p>
-		<h1>{SITE_TITLE}</h1>
-		<p class="intro-line">{SITE_DESCRIPTION}。</p>
+<PageLayout title={SITE_TITLE} description={SITE_DESCRIPTION} home>
+	<header class="scene">
+		<img class="landscape" src="/images/twilight/cottage.webp"
+			srcset="/images/twilight/cottage-small.webp 1200w, /images/twilight/cottage.webp 2172w"
+			sizes="(max-width: 600px) 880px, (max-width: 1240px) 94vw, 1120px"
+			width="2172" height="724" fetchpriority="high" alt="" />
+		<div class="intro">
+			<Wordmark />
+			<p>{SITE_DESCRIPTION}{SITE_DESCRIPTION.endsWith('吗') && '？'}</p>
+		</div>
+		<span class="sparkle first"><Pixel name="star" size={19} /></span>
+		<span class="sparkle second"><Pixel name="star" size={13} /></span>
+		<span class="sparkle third"><Pixel name="star" size={12} /></span>
 	</header>
 	<div class="home-columns">
-		<section aria-labelledby="recent-posts">
+		<section aria-labelledby="recent-posts" id="posts">
 			<div class="section-heading">
-				<h2 id="recent-posts">最近文章</h2>
-				<span>{posts.length} 篇记录</span>
+				<h2 id="recent-posts"><Pixel name="book" size={29} />最近文章</h2>
+				<div class="views" role="group" aria-label="文章布局" hidden>
+					<button type="button" aria-pressed="true" aria-label="列表视图" title="列表视图" data-mode="list"><Icon name="list" size={18} /></button>
+					<button type="button" aria-pressed="false" aria-label="网格视图" title="网格视图" data-mode="grid"><Icon name="grid" size={17} /></button>
+				</div>
 			</div>
-			<ul class="post-list">
-				{posts.map((post) => (
-					<li>
-						<article>
-							<div class="post-meta">
-								<FormattedDate date={post.data.pubDate} />
-								{post.data.tags.map((tag) => <a class="tag-link" href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>)}
-							</div>
-							<h3><a href={post.data.permalink}>{post.data.title}</a></h3>
-							<p>{post.data.description}</p>
-						</article>
-					</li>
-				))}
-			</ul>
-			<a class="archive-link" href="/archives/">查看全部归档 <span aria-hidden="true">→</span></a>
+			<PostFeed posts={posts} heading="h3" />
+			<a class="archive-link" href="/archives/">查看全部归档 <Icon name="arrow" size={17} /></a>
 		</section>
-		<aside class="author-note" aria-label="关于作者">
-			<img src="/images/head.jpg" alt={`${AUTHOR_NAME}的头像`} width="80" height="80" />
-			<h2>{AUTHOR_NAME}</h2>
-			<p>在这里记录算法、代码与学习中的思考。</p>
-			<a class="about-link" href="/about/">关于我 <span aria-hidden="true">→</span></a>
-			<div class="author-links">
-				<a href={GITHUB_URL} rel="me">GitHub ↗</a>
-				<a href="/rss.xml">RSS 订阅</a>
-			</div>
+		<aside aria-label="博客信息">
+			<section class="author-note" aria-label="关于作者">
+				<a href="/about/" class="profile">
+					<img src="/images/head.jpg" alt="" width="84" height="84" />
+					<h2>{AUTHOR_NAME}</h2>
+				</a>
+				<p>{AUTHOR_BIO}</p>
+				<div class="social">
+					<a href={GITHUB_URL} rel="me" title="GitHub" aria-label="GitHub"><Icon name="github" size={21} /></a>
+					<a href={`mailto:${CONTACT_EMAIL}`} title="邮件联系" aria-label="邮件联系"><Icon name="mail" size={21} /></a>
+					<a href="/rss.xml" title="RSS 订阅" aria-label="RSS 订阅"><Icon name="rss" size={20} /></a>
+				</div>
+				<div class="statistics">
+					<a href="/archives/"><b>{posts.length}</b>文章</a>
+					<a href="/tags/"><b>{tags.length}</b>标签</a>
+					<a href="/archives/2021/"><b>2021</b>建站</a>
+				</div>
+			</section>
+			{tags.length > 0 && <section class="topic-links">
+				<h2><Pixel name="ticket" size={22} />文章标签</h2>
+				<div class="tags">{tags.map(tag => (
+					<a href={tag.href} class="tag-link">{tag.name}<span>{tag.posts.length}</span></a>
+				))}</div>
+			</section>}
 		</aside>
 	</div>
 </PageLayout>
-
-<style>
-	.home-intro { margin-bottom: 48px; }
-	.home-intro .eyebrow { margin-bottom: 10px; }
-	h1 { margin-bottom: 10px; font-size: 34px; }
-	.intro-line { margin: 0; color: var(--muted); font-size: 16px; }
-	.home-columns { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 68px; }
-	.section-heading { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 15px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
-	.section-heading h2 { margin: 0; font-size: 15px; }
-	.section-heading span { color: var(--muted); font-size: 12px; }
-	.post-list > li { padding-block: 25px; }
-	.post-list > li:first-child { padding-top: 0; }
-	.post-list h3 { margin-top: 10px; line-height: 1.6; }
-	.archive-link { display: inline-block; margin-top: 26px; font-size: 14px; text-decoration: none; }
-	.author-note { padding-top: 4px; }
-	.author-note img { display: block; margin-bottom: 18px; border-radius: 50%; object-fit: cover; }
-	.author-note h2 { margin-bottom: 10px; font-size: 16px; }
-	.author-note p { margin-bottom: 14px; color: var(--muted); font-size: 14px; line-height: 1.9; }
-	.about-link { font-size: 13px; text-decoration: none; }
-	.author-links { display: flex; gap: 20px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
-	.author-links a { color: var(--muted); font-size: 12px; text-decoration: none; }
-	.author-links a:hover { color: var(--accent); }
-	@media (max-width: 800px) {
-		.home-columns { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-		.author-note { border-top: 1px solid var(--line); padding-top: 28px; }
-		.author-note img { float: left; width: 64px; height: 64px; margin: 0 20px 18px 0; }
-		.author-note p { margin-bottom: 8px; }
-		.author-links { clear: both; justify-content: flex-start; border-top: 0; margin-top: 12px; padding-top: 0; }
+<script>
+	const section = document.getElementById('posts')!;
+	const controls = section.querySelector<HTMLElement>('.views')!;
+	const buttons = controls.querySelectorAll<HTMLButtonElement>('button[data-mode]');
+	function showView(view: string) {
+		section.dataset.view = view;
+		for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === view));
 	}
-	@media (max-width: 620px) {
-		.home-intro { margin-bottom: 36px; }
-		h1 { font-size: 30px; }
-		.intro-line { font-size: 14px; }
+	try { if (localStorage.getItem('blog-view') === 'grid') showView('grid'); } catch {}
+	controls.hidden = false;
+	for (const button of buttons) {
+		button.addEventListener('click', () => {
+			const view = button.dataset.mode!;
+			showView(view);
+			try { localStorage.setItem('blog-view', view); } catch {}
+		});
+	}
+</script>
+<style>
+	:global(main.home-main) { padding-top: 10px; }
+	.scene { width: 100%; border-radius: 20px; overflow: hidden; position: relative; isolation: isolate; display: flex; align-items: center; aspect-ratio: 3.27; min-height: 248px; background: #1b1952; }
+	.landscape, .scene::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; object-position: 62% 50%; }
+	.scene::after { content: ''; z-index: -1; background: linear-gradient(90deg, #100e40a6, #140a3b38 40%, transparent 64%); box-shadow: inset 0 0 0 1px #ffffff12; border-radius: inherit; }
+	.intro { padding-left: 7%; padding-bottom: 1.4%; }
+	.intro p { color: #fff6e9; margin: 23px 0 0 2px; font-size: clamp(16px, 1.52vw, 20px); font-weight: 500; letter-spacing: .08em; text-shadow: 0 2px 6px #100d36, 1px 1px 2px #171335; }
+	.sparkle { position: absolute; display: flex; animation: twinkle 4s steps(5) infinite alternate; }
+	.first { top: 21%; left: 29%; }
+	.second { top: 32%; left: 39%; animation-delay: -3s; }
+	.third { top: 16%; left: 10%; animation-delay: -1.5s; }
+	@keyframes twinkle { 0%, 25% { opacity: .25; } 70%, 100% { opacity: 1; } }
+	.home-columns { display: grid; grid-template-columns: minmax(0, 1fr) 282px; gap: 32px; align-items: start; margin-top: 36px; }
+	.section-heading, h2, .views, .archive-link, .social, .statistics { display: flex; align-items: center; }
+	h2 { margin: 0; gap: 12px; font-size: 22px; }
+	.section-heading { justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+	.views { padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+	.views button, .social a { display: grid; place-items: center; width: 35px; height: 30px; border-radius: 7px; color: var(--muted); }
+	.views button[aria-pressed=true] { background: var(--soft); color: var(--gold); }
+	.views button:hover, .social a:hover { color: var(--gold); }
+	a { text-decoration: none; }
+	.archive-link { justify-content: center; gap: 10px; margin-top: 28px; font-size: 15px; }
+	aside { display: grid; gap: 20px; }
+	aside section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+	.author-note { text-align: center; padding: 28px 22px 20px; }
+	.profile { display: inline-flex; flex-direction: column; align-items: center; gap: 14px; }
+	.profile img { width: 88px; height: 88px; object-fit: cover; border-radius: 50%; border: 3px solid var(--surface); outline: 2px solid #dbab6b; }
+	.profile h2 { font-size: 21px; }
+	.profile:hover h2 { color: var(--gold); }
+	.author-note p { margin: 8px auto 12px; color: var(--muted); font-size: 14px; text-wrap: balance; line-height: 1.8; }
+	.social { justify-content: center; gap: 13px; }
+	.social a { height: 36px; color: var(--secondary); }
+	.statistics { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px; }
+	.statistics a { flex: 1; font-size: 13px; line-height: 1.45; color: var(--muted); }
+	.statistics a + a { border-left: 1px solid var(--line); }
+	.statistics b { display: block; color: var(--ink); font-size: 19px; line-height: 1.25; margin-bottom: 5px; }
+	.statistics a:hover b { color: var(--gold); }
+	.topic-links { padding: 23px; }
+	.topic-links h2 { font-size: 17px; margin-bottom: 18px; gap: 9px; }
+	.tag-link span { margin-left: 4px; }
+	@media (max-width: 1050px) {
+		.home-columns { grid-template-columns: minmax(0, 1fr) 240px; gap: 22px; }
+		.author-note { padding-inline: 16px; }
+	}
+	@media (max-width: 930px) {
+		.home-columns { grid-template-columns: minmax(0, 1fr); gap: 38px; margin-top: 26px; }
+		aside { grid-template-columns: 1.2fr 1fr; align-items: start; }
+	}
+	@media (max-width: 600px) {
+		:global(main.home-main) { padding-top: 0; }
+		aside { grid-template-columns: 1fr; }
+		.views { display: none; }
+		.scene { aspect-ratio: 1.48; min-height: 205px; border-radius: 14px; align-items: start; }
+		.landscape { object-position: 66% center; }
+		.scene::after { background: linear-gradient(120deg, #17143fb8, transparent 64%); }
+		.intro { padding: 13% 0 0 6%; }
+		.intro p { margin: 13px 0 0; letter-spacing: 0; font-size: 14px; }
+		.first { top: 6%; left: 30%; }
+		.second, .third { display: none; }
+		h2 { font-size: 20px; }
+		.section-heading { margin-bottom: 14px; }
+		.author-note p { max-width: 22em; }
 	}
 </style>

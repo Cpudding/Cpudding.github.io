@@ -4,6 +4,7 @@ import PageLayout from '../layouts/PageLayout.astro';
 
 <PageLayout title="页面未找到" description="这个地址没有找到页面，可以从首页、归档或全文搜索继续阅读。" noindex>
 	<header class="page-header">
+		<img class="lost" src="/images/twilight/cottage-small.webp" width="1200" height="400" alt="" />
 		<p class="eyebrow">404</p>
 		<h1>这里还没有页面。</h1>
 		<p>地址可能有误，或页面已经移动。可以从下面的入口继续寻找。</p>
@@ -16,6 +17,7 @@ import PageLayout from '../layouts/PageLayout.astro';
 </PageLayout>
 
 <style>
+	.lost { display: block; margin: 0 0 30px; width: 100%; min-height: 150px; object-fit: cover; object-position: 72% center; border-radius: var(--radius); }
 	.recovery-links { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
 	.recovery-links a { padding-block: 0.65rem; }
 </style>
